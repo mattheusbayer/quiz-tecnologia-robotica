@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz de Tecnologia e Robótica — Matheus Bayer</title>
+  <meta name="description" content="Quiz interativo e original sobre robótica, Arduino, Python, inteligência artificial, eletrônica básica e tecnologia.">
+  <!-- Favicon desenhado em SVG, sem arquivo externo -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236d28d9'/%3E%3Ccircle cx='35' cy='42' r='9' fill='white'/%3E%3Ccircle cx='65' cy='42' r='9' fill='white'/%3E%3Crect x='32' y='66' width='36' height='7' rx='3.5' fill='%2322d3ee'/%3E%3Crect x='46' y='12' width='8' height='16' rx='4' fill='%2322d3ee'/%3E%3C/svg%3E">
+  <style>
+    /* Visual principal: gradiente, cartão central e leitura confortável */
+    * { box-sizing: border-box; }
+    :root {
+      --texto: #172033;
+      --texto-suave: #526078;
+      --branco: #ffffff;
+      --roxo: #6d28d9;
+      --azul: #2563eb;
+      --ciano: #06b6d4;
+      --verde: #15803d;
+      --verde-fundo: #dcfce7;
+      --vermelho: #b91c1c;
+      --vermelho-fundo: #fee2e2;
+      --borda: #dbe3f0;
+      --sombra: 0 24px 60px rgba(15, 23, 42, .28);
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--texto);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(34, 211, 238, .55), transparent 34%),
+        radial-gradient(circle at 90% 85%, rgba(236, 72, 153, .45), transparent 36%),
+        linear-gradient(135deg, #111827 0%, #312e81 42%, #6d28d9 72%, #0891b2 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+    }
+    main {
+      width: min(820px, 100%);
+      background: rgba(255, 255, 255, .97);
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 28px;
+      box-shadow: var(--sombra);
+      padding: clamp(24px, 5vw, 48px);
+    }
+    .topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .selo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-size: .88rem;
+      font-weight: 700;
+    }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+    #botao-som {
+      border: 1px solid var(--borda);
+      background: var(--branco);
+      color: var(--texto);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #botao-som:hover { border-color: var(--roxo); color: var(--roxo); }
+    h1 {
+      margin: 8px 0 14px;
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      line-height: 1.05;
+      letter-spacing: -.04em;
+    }
+    h1 .destaque {
+      background: linear-gradient(90deg, var(--roxo), var(--azul), var(--ciano));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .subtitulo, .instrucoes { color: var(--texto-suave); line-height: 1.65; }
+    .subtitulo { font-size: 1.08rem; }
+    .instrucoes {
+      background: #f8fafc;
+      border: 1px solid var(--borda);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin: 24px 0;
+    }
+    .instrucoes ul { margin: 8px 0 0; padding-left: 22px; }
+    .instrucoes li + li { margin-top: 6px; }
+    .botao-principal {
+      width: 100%;
+      border: 0;
+      border-radius: 16px;
+      padding: 16px 22px;
+      color: var(--branco);
+      background: linear-gradient(90deg, var(--roxo), var(--azul));
+      font-size: 1.05rem;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(109, 40, 217, .32);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .botao-principal:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(109, 40, 217, .38); }
+    .oculto { display: none !important; }
+    .placar-linha {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--texto-suave);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .progresso {
+      height: 14px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e2e8f0;
+      margin-bottom: 28px;
+    }
+    #barra-progresso {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--ciano), var(--azul), var(--roxo));
+      transition: width .35s ease;
+    }
+    .categoria {
+      color: var(--roxo);
+      font-size: .86rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    #pergunta {
+      font-size: clamp(1.35rem, 4vw, 2rem);
+      line-height: 1.3;
+      margin: 10px 0 24px;
+    }
+    #alternativas { display: grid; gap: 12px; }
+    .alternativa {
+      width: 100%;
+      text-align: left;
+      border: 2px solid var(--borda);
+      border-radius: 16px;
+      background: var(--branco);
+      color: var(--texto);
+      padding: 15px 17px;
+      line-height: 1.45;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .alternativa:not(:disabled):hover {
+      border-color: var(--azul);
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+    .alternativa:disabled { cursor: default; opacity: .92; }
+    .alternativa.correta { border-color: var(--verde); background: var(--verde-fundo); }
+    .alternativa.errada { border-color: var(--vermelho); background: var(--vermelho-fundo); }
+    .letra {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      margin-right: 10px;
+      border-radius: 50%;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    #feedback {
+      border-radius: 16px;
+      padding: 17px 19px;
+      line-height: 1.6;
+      margin: 22px 0;
+    }
+    #feedback.certo { background: var(--verde-fundo); color: #14532d; border: 1px solid #86efac; }
+    #feedback.errado { background: var(--vermelho-fundo); color: #7f1d1d; border: 1px solid #fca5a5; }
+    #feedback strong { display: block; margin-bottom: 4px; }
+    .resultado-numero {
+      font-size: clamp(3.2rem, 12vw, 6rem);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -.05em;
+      text-align: center;
+      margin: 24px 0 8px;
+      background: linear-gradient(90deg, var(--roxo), var(--azul), var(--ciano));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .mensagem-final { text-align: center; color: var(--texto-suave); line-height: 1.65; font-size: 1.06rem; }
+    .revisao-titulo { margin: 34px 0 14px; font-size: 1.35rem; }
+    .item-revisao {
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      line-height: 1.55;
+      background: #fbfdff;
+    }
+    .item-revisao h3 { margin: 0 0 9px; font-size: 1rem; line-height: 1.45; }
+    .item-revisao p { margin: 5px 0; color: var(--texto-suave); }
+    .item-revisao .ok { color: var(--verde); font-weight: 800; }
+    .item-revisao .erro { color: var(--vermelho); font-weight: 800; }
+    footer { margin-top: 28px; text-align: center; color: var(--texto-suave); font-size: .92rem; }
+    @media (max-width: 560px) {
+      body { padding: 12px; align-items: start; }
+      main { border-radius: 22px; padding: 22px 18px; }
+      .topo { align-items: flex-start; }
+      #botao-som { padding: 8px 11px; font-size: .9rem; }
+      .alternativa { padding: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topo">
+      <span class="selo">🤖 Tecnologia • Robótica • Programação</span>
+      <button id="botao-som" type="button" aria-pressed="true">🔊 Som ligado</button>
+    </div>
+
+    <!-- Tela inicial -->
+    <section id="tela-inicial">
+      <h1>Quiz de <span class="destaque">Tecnologia e Robótica</span></h1>
+      <p class="subtitulo">Teste seus conhecimentos sobre robótica, Arduino, Python, inteligência artificial, eletrônica básica e tecnologia.</p>
+      <div class="instrucoes">
+        <strong>Como funciona</strong>
+        <ul>
+          <li>São sorteadas 10 perguntas de um banco com 18 questões.</li>
+          <li>Cada pergunta tem 4 alternativas embaralhadas.</li>
+          <li>Você recebe a explicação logo depois de responder.</li>
+          <li>No final, pode revisar tudo e jogar novamente.</li>
+        </ul>
+      </div>
+      <button id="botao-comecar" class="botao-principal" type="button">Começar o quiz</button>
+    </section>
+
+    <!-- Tela de perguntas -->
+    <section id="tela-quiz" class="oculto" aria-live="polite">
+      <div class="placar-linha">
+        <span id="contador-pergunta">Pergunta 1 de 10</span>
+        <span id="placar">Placar: 0 acerto(s)</span>
+      </div>
+      <div class="progresso" role="progressbar" aria-label="Progresso do quiz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progresso">
+        <div id="barra-progresso"></div>
+      </div>
+      <div id="categoria" class="categoria"></div>
+      <h2 id="pergunta"></h2>
+      <div id="alternativas"></div>
+      <div id="feedback" class="oculto"></div>
+      <button id="botao-proxima" class="botao-principal oculto" type="button">Próxima pergunta</button>
+    </section>
+
+    <!-- Tela final -->
+    <section id="tela-final" class="oculto">
+      <h1 style="text-align:center">Resultado final</h1>
+      <div id="resultado-numero" class="resultado-numero"></div>
+      <p id="mensagem-final" class="mensagem-final"></p>
+      <button id="botao-jogar-novamente" class="botao-principal" type="button">Jogar de novo</button>
+      <h2 class="revisao-titulo">Revisão das respostas</h2>
+      <div id="revisao"></div>
+    </section>
+
+    <footer>Quiz original criado por Matheus Bayer — professor de robótica, IA e programação.</footer>
+  </main>
+
+  <script>
+    // Banco original de perguntas. A primeira alternativa de cada item é a correta;
+    // a ordem mostrada ao jogador é embaralhada em cada partida.
+    const bancoDePerguntas = [
+      {
+        categoria: "Arduino",
+        pergunta: "Qual é a principal função de uma placa Arduino em um projeto de robótica?",
+        alternativas: [
+          "Controlar sensores e atuadores seguindo um programa",
+          "Aumentar a velocidade da internet da escola",
+          "Armazenar fotos como um cartão de memória",
+          "Substituir a fonte de energia do robô"
+        ],
+        explicacao: "O Arduino é uma placa microcontroladora: ele lê sinais de sensores e comanda componentes como motores, LEDs e buzzers conforme o código enviado."
+      },
+      {
+        categoria: "Python",
+        pergunta: "Em Python, qual comando mostra a mensagem Olá, robô! na tela?",
+        alternativas: [
+          "print(\"Olá, robô!\")",
+          "show(\"Olá, robô!\")",
+          "echo Olá, robô!",
+          "display = Olá, robô!"
+        ],
+        explicacao: "A função print() exibe informações na tela. O texto precisa ficar entre aspas."
+      },
+      {
+        categoria: "Sensores",
+        pergunta: "Um sensor ultrassônico é muito usado em robôs para medir principalmente o quê?",
+        alternativas: [
+          "A distância até um objeto",
+          "A temperatura do ambiente",
+          "A quantidade de luz do Sol",
+          "A carga restante da bateria"
+        ],
+        explicacao: "Ele emite um som de alta frequência e calcula a distância pelo tempo que o eco leva para voltar."
+      },
+      {
+        categoria: "Eletrônica básica",
+        pergunta: "Para que serve um resistor em um circuito com LED?",
+        alternativas: [
+          "Limitar a corrente elétrica que passa pelo LED",
+          "Transformar o LED em um motor",
+          "Aumentar a tensão da bateria",
+          "Guardar o programa do robô"
+        ],
+        explicacao: "O resistor limita a corrente e ajuda a proteger o LED contra excesso de corrente."
+      },
+      {
+        categoria: "Inteligência artificial",
+        pergunta: "Em aprendizado de máquina, um modelo de IA melhora suas respostas principalmente a partir de quê?",
+        alternativas: [
+          "Padrões encontrados em dados de exemplos",
+          "Sorteios aleatórios sem nenhuma informação",
+          "Apenas da cor da caixa do computador",
+          "De comandos escritos em papel"
+        ],
+        explicacao: "O modelo analisa muitos exemplos, encontra padrões nos dados e usa esses padrões para fazer previsões ou classificações."
+      },
+      {
+        categoria: "Robótica",
+        pergunta: "Qual componente é ideal para girar uma garra robótica até um ângulo controlado, como 90 graus?",
+        alternativas: [
+          "Servo motor",
+          "Sensor de luz",
+          "Resistor",
+          "Buzzer"
+        ],
+        explicacao: "O servo motor é feito para posicionar seu eixo em ângulos controlados, muito útil em garras e braços robóticos."
+      },
+      {
+        categoria: "Python",
+        pergunta: "Se escrevermos pontos = 10 em Python, o valor guardado na variável pontos é de qual tipo?",
+        alternativas: [
+          "Número inteiro",
+          "Texto",
+          "Lista de imagens",
+          "Valor verdadeiro ou falso"
+        ],
+        explicacao: "O valor 10, sem aspas e sem casas decimais, é um número inteiro, chamado de int em Python."
+      },
+      {
+        categoria: "Arduino",
+        pergunta: "O que a técnica PWM permite fazer em uma saída digital do Arduino?",
+        alternativas: [
+          "Simular diferentes intensidades ligando e desligando o sinal rapidamente",
+          "Criar uma conexão Wi-Fi automaticamente",
+          "Medir a umidade do ar sem sensor",
+          "Aumentar a memória da placa"
+        ],
+        explicacao: "No PWM, a saída alterna entre ligada e desligada em pulsos rápidos. Mudando o tempo ligado, controlamos, por exemplo, o brilho de um LED ou a velocidade de um motor."
+      },
+      {
+        categoria: "Eletrônica básica",
+        pergunta: "Qual é a unidade usada para medir tensão elétrica?",
+        alternativas: [
+          "Volt",
+          "Metro",
+          "Watt por hora",
+          "Grau Celsius"
+        ],
+        explicacao: "A tensão elétrica é medida em volts, cujo símbolo é V. Por exemplo, muitas placas trabalham com 5 V."
+      },
+      {
+        categoria: "Sensores",
+        pergunta: "Um sensor LDR muda sua resistência elétrica principalmente conforme o quê?",
+        alternativas: [
+          "A intensidade da luz que recebe",
+          "O som ao redor dele",
+          "A distância até uma parede",
+          "A pressão de um botão"
+        ],
+        explicacao: "O LDR é um sensor de luz: sua resistência diminui quando recebe mais luz e aumenta no escuro."
+      },
+      {
+        categoria: "Programação",
+        pergunta: "Para que serve uma estrutura de repetição, como o for em Python?",
+        alternativas: [
+          "Executar um bloco de comandos várias vezes",
+          "Desligar o computador com segurança",
+          "Transformar texto em imagem",
+          "Criar uma senha automaticamente"
+        ],
+        explicacao: "Estruturas de repetição evitam escrever o mesmo comando muitas vezes, como piscar um LED dez vezes."
+      },
+      {
+        categoria: "Robótica",
+        pergunta: "O que torna um robô autônomo diferente de um robô apenas controlado por controle remoto?",
+        alternativas: [
+          "Ele usa sensores e programação para tomar decisões durante a tarefa",
+          "Ele nunca precisa de energia",
+          "Ele só funciona sem nenhum sensor",
+          "Ele não possui motores nem rodas"
+        ],
+        explicacao: "Um robô autônomo percebe o ambiente com sensores e decide ações a partir das regras ou modelos programados."
+      },
+      {
+        categoria: "Tecnologia",
+        pergunta: "Qual linguagem é usada principalmente para estruturar o conteúdo de uma página da web?",
+        alternativas: [
+          "HTML",
+          "SQL",
+          "C++",
+          "Assembly"
+        ],
+        explicacao: "O HTML organiza títulos, textos, imagens, links e outros elementos da página. O CSS cuida do visual e o JavaScript, da interação."
+      },
+      {
+        categoria: "Sensores",
+        pergunta: "Um sensor DHT11 é usado para medir quais grandezas?",
+        alternativas: [
+          "Temperatura e umidade do ar",
+          "Velocidade e aceleração",
+          "Luz e som",
+          "Tensão e corrente"
+        ],
+        explicacao: "O DHT11 mede temperatura e umidade relativa do ar, sendo comum em estações de monitoramento ambiental."
+      },
+      {
+        categoria: "Programação",
+        pergunta: "O que é um algoritmo?",
+        alternativas: [
+          "Uma sequência organizada de passos para resolver um problema",
+          "Um tipo de bateria recarregável",
+          "Um cabo usado para ligar motores",
+          "Uma peça que mede distância"
+        ],
+        explicacao: "Antes de programar, pensamos no algoritmo: os passos, na ordem certa, para chegar ao resultado desejado."
+      },
+      {
+        categoria: "Eletrônica básica",
+        pergunta: "Em um LED comum, a perna mais longa geralmente indica o quê?",
+        alternativas: [
+          "O ânodo, lado que deve receber o positivo",
+          "O lado que nunca deve ser ligado",
+          "Um sensor de temperatura interno",
+          "A entrada para programação"
+        ],
+        explicacao: "Na maioria dos LEDs comuns, a perna mais longa é o ânodo (positivo) e a mais curta é o cátodo (negativo)."
+      },
+      {
+        categoria: "Tecnologia",
+        pergunta: "A tecnologia Bluetooth é mais conhecida por permitir o quê?",
+        alternativas: [
+          "Comunicação sem fio de curta distância entre aparelhos",
+          "Carregar baterias sem nenhum carregador",
+          "Aumentar a memória de um celular",
+          "Transformar qualquer tela em tela sensível ao toque"
+        ],
+        explicacao: "O Bluetooth conecta aparelhos próximos, como fones, teclados, celulares e alguns módulos de robótica."
+      },
+      {
+        categoria: "Inteligência artificial",
+        pergunta: "Qual cuidado é importante ao usar respostas geradas por uma IA?",
+        alternativas: [
+          "Conferir informações importantes em fontes confiáveis",
+          "Aceitar tudo sem verificar",
+          "Apagar as fontes consultadas",
+          "Usar somente respostas muito longas"
+        ],
+        explicacao: "Uma IA pode errar ou apresentar informações desatualizadas. Conferir fatos importantes em fontes confiáveis é essencial."
+      }
+    ];
+
+    const totalPorPartida = 10;
+    let perguntasDaPartida = [];
+    let indiceAtual = 0;
+    let pontuacao = 0;
+    let respostas = [];
+    let somLigado = true;
+    let contextoDeAudio = null;
+
+    const telaInicial = document.getElementById("tela-inicial");
+    const telaQuiz = document.getElementById("tela-quiz");
+    const telaFinal = document.getElementById("tela-final");
+    const botaoSom = document.getElementById("botao-som");
+    const contadorPergunta = document.getElementById("contador-pergunta");
+    const placar = document.getElementById("placar");
+    const progresso = document.getElementById("progresso");
+    const barraProgresso = document.getElementById("barra-progresso");
+    const categoria = document.getElementById("categoria");
+    const pergunta = document.getElementById("pergunta");
+    const alternativas = document.getElementById("alternativas");
+    const feedback = document.getElementById("feedback");
+    const botaoProxima = document.getElementById("botao-proxima");
+
+    // Embaralha uma cópia da lista sem alterar a lista original.
+    function embaralhar(lista) {
+      const copia = [...lista];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    // Sons curtos gerados pelo navegador, sem nenhum arquivo de áudio.
+    function tocarSom(tipo) {
+      if (!somLigado) return;
+      try {
+        if (!contextoDeAudio) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          contextoDeAudio = new AudioContext();
+        }
+        if (contextoDeAudio.state === "suspended") contextoDeAudio.resume();
+
+        const notas = tipo === "acerto" ? [523.25, 659.25, 783.99] :
+                      tipo === "erro" ? [220, 174.61] : [440, 554.37];
+        notas.forEach((frequencia, indice) => {
+          const oscilador = contextoDeAudio.createOscillator();
+          const volume = contextoDeAudio.createGain();
+          const inicio = contextoDeAudio.currentTime + indice * 0.11;
+          oscilador.type = "sine";
+          oscilador.frequency.value = frequencia;
+          volume.gain.setValueAtTime(0.0001, inicio);
+          volume.gain.exponentialRampToValueAtTime(0.14, inicio + 0.02);
+          volume.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.18);
+          oscilador.connect(volume).connect(contextoDeAudio.destination);
+          oscilador.start(inicio);
+          oscilador.stop(inicio + 0.2);
+        });
+      } catch (erro) {
+        // Se o navegador bloquear o áudio, o quiz continua normalmente sem som.
+      }
+    }
+
+    function atualizarPlacar() {
+      placar.textContent = "Placar: " + pontuacao + " acerto(s)";
+    }
+
+    function iniciarQuiz() {
+      perguntasDaPartida = embaralhar(bancoDePerguntas).slice(0, totalPorPartida);
+      indiceAtual = 0;
+      pontuacao = 0;
+      respostas = [];
+      telaInicial.classList.add("oculto");
+      telaFinal.classList.add("oculto");
+      telaQuiz.classList.remove("oculto");
+      tocarSom("inicio");
+      mostrarPergunta();
+    }
+
+    function mostrarPergunta() {
+      const item = perguntasDaPartida[indiceAtual];
+      const numero = indiceAtual + 1;
+      const porcentagem = Math.round((indiceAtual / perguntasDaPartida.length) * 100);
+
+      contadorPergunta.textContent = "Pergunta " + numero + " de " + perguntasDaPartida.length;
+      atualizarPlacar();
+      barraProgresso.style.width = porcentagem + "%";
+      progresso.setAttribute("aria-valuenow", porcentagem);
+      categoria.textContent = item.categoria;
+      pergunta.textContent = item.pergunta;
+      feedback.className = "oculto";
+      feedback.innerHTML = "";
+      botaoProxima.classList.add("oculto");
+      botaoProxima.textContent = numero === perguntasDaPartida.length ? "Ver resultado" : "Próxima pergunta";
+
+      // Guarda qual texto é o correto antes de embaralhar as alternativas.
+      const respostaCorreta = item.alternativas[0];
+      const opcoes = embaralhar(item.alternativas);
+      alternativas.innerHTML = "";
+
+      opcoes.forEach((texto, indice) => {
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "alternativa";
+        botao.dataset.correta = texto === respostaCorreta ? "sim" : "nao";
+
+        const letra = document.createElement("span");
+        letra.className = "letra";
+        letra.textContent = String.fromCharCode(65 + indice);
+        botao.appendChild(letra);
+        botao.appendChild(document.createTextNode(texto));
+        botao.addEventListener("click", () => responder(botao, item, respostaCorreta, texto));
+        alternativas.appendChild(botao);
+      });
+    }
+
+    function responder(botaoEscolhido, item, respostaCorreta, textoEscolhido) {
+      const acertou = textoEscolhido === respostaCorreta;
+      if (acertou) pontuacao++;
+
+      // Trava as alternativas e destaca a resposta certa e, se houver, a errada.
+      alternativas.querySelectorAll("button").forEach((botao) => {
+        botao.disabled = true;
+        if (botao.dataset.correta === "sim") botao.classList.add("correta");
+      });
+      if (!acertou) botaoEscolhido.classList.add("errada");
+
+      respostas.push({
+        pergunta: item.pergunta,
+        escolhida: textoEscolhido,
+        correta: respostaCorreta,
+        explicacao: item.explicacao,
+        acertou: acertou
+      });
+
+      feedback.className = acertou ? "certo" : "errado";
+      feedback.innerHTML = "";
+      const titulo = document.createElement("strong");
+      titulo.textContent = acertou ? "✅ Você acertou!" : "❌ Não foi dessa vez.";
+      const texto = document.createElement("span");
+      texto.textContent = item.explicacao;
+      feedback.appendChild(titulo);
+      feedback.appendChild(texto);
+
+      atualizarPlacar();
+      const porcentagem = Math.round(((indiceAtual + 1) / perguntasDaPartida.length) * 100);
+      barraProgresso.style.width = porcentagem + "%";
+      progresso.setAttribute("aria-valuenow", porcentagem);
+      botaoProxima.classList.remove("oculto");
+      tocarSom(acertou ? "acerto" : "erro");
+      botaoProxima.focus();
+    }
+
+    function mostrarResultado() {
+      telaQuiz.classList.add("oculto");
+      telaFinal.classList.remove("oculto");
+
+      const total = perguntasDaPartida.length;
+      const percentual = Math.round((pontuacao / total) * 100);
+      document.getElementById("resultado-numero").textContent = pontuacao + "/" + total;
+
+      let mensagem;
+      if (percentual === 100) {
+        mensagem = "Perfeito! Você acertou todas e mostrou domínio de tecnologia e robótica. 🏆";
+      } else if (percentual >= 80) {
+        mensagem = "Excelente! Você conhece muito bem o assunto. Continue explorando e criando projetos. 🚀";
+      } else if (percentual >= 60) {
+        mensagem = "Muito bem! Você já tem uma boa base. A revisão abaixo ajuda a fixar o restante. 💡";
+      } else if (percentual >= 40) {
+        mensagem = "Bom começo! Revise as explicações e tente novamente para melhorar sua pontuação. 🔧";
+      } else {
+        mensagem = "Todo inventor começa aprendendo. Leia a revisão, jogue de novo e veja sua evolução. 🌱";
+      }
+      document.getElementById("mensagem-final").textContent =
+        "Você acertou " + percentual + "% das perguntas. " + mensagem;
+
+      const revisao = document.getElementById("revisao");
+      revisao.innerHTML = "";
+      respostas.forEach((resposta, indice) => {
+        const bloco = document.createElement("article");
+        bloco.className = "item-revisao";
+
+        const titulo = document.createElement("h3");
+        titulo.textContent = (indice + 1) + ". " + resposta.pergunta;
+        bloco.appendChild(titulo);
+
+        const suaResposta = document.createElement("p");
+        suaResposta.innerHTML = resposta.acertou
+          ? "<span class='ok'>✓ Sua resposta:</span> "
+          : "<span class='erro'>✗ Sua resposta:</span> ";
+        suaResposta.appendChild(document.createTextNode(resposta.escolhida));
+        bloco.appendChild(suaResposta);
+
+        if (!resposta.acertou) {
+          const correta = document.createElement("p");
+          correta.innerHTML = "<span class='ok'>Resposta correta:</span> ";
+          correta.appendChild(document.createTextNode(resposta.correta));
+          bloco.appendChild(correta);
+        }
+
+        const explicacao = document.createElement("p");
+        explicacao.textContent = "Explicação: " + resposta.explicacao;
+        bloco.appendChild(explicacao);
+        revisao.appendChild(bloco);
+      });
+
+      tocarSom(pontuacao >= total / 2 ? "acerto" : "inicio");
+      document.getElementById("botao-jogar-novamente").focus();
+    }
+
+    botaoProxima.addEventListener("click", () => {
+      indiceAtual++;
+      if (indiceAtual < perguntasDaPartida.length) {
+        mostrarPergunta();
+      } else {
+        mostrarResultado();
+      }
+    });
+
+    document.getElementById("botao-comecar").addEventListener("click", iniciarQuiz);
+    document.getElementById("botao-jogar-novamente").addEventListener("click", iniciarQuiz);
+
+    botaoSom.addEventListener("click", () => {
+      somLigado = !somLigado;
+      botaoSom.textContent = somLigado ? "🔊 Som ligado" : "🔇 Som desligado";
+      botaoSom.setAttribute("aria-pressed", String(somLigado));
+      if (somLigado) tocarSom("inicio");
+    });
+  </script>
+</body>
+</html>
